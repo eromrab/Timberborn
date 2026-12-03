@@ -5,11 +5,11 @@
     "BuildingCost": [
       {
         "Id": "Log",
-        "Amount": 1
+        "Amount": 4
       },
       {
         "Id": "Water",
-        "Amount": 2
+        "Amount": 8
       }
     ],
     "ScienceCost": 0,
@@ -69,7 +69,7 @@
   },
   "PlaceableBlockObjectSpec": {
     "ToolGroupId": "Landscaping",
-    "ToolOrder": 80,
+    "ToolOrder": 0,
     "ToolShape": "Square",
     "Layout": "Rectangle",
     "CustomPivot": {
@@ -95,7 +95,6 @@
     ]
   },
   "WetlandConstructionSpec": {},
-  "DryLandOnlyPlacementSpec": {},
   "Children": {
     "#Finished": {
       "TimbermeshSpec": {
@@ -127,7 +126,7 @@
         },
         "ConstructionStage0": {
           "TimbermeshSpec": {
-            "Model": "Buildings/Landscaping/Levee/Levee.IronTeeth.ConstructionStage0.Model"
+            "Model": "Buildings/Landscaping/Wetland/Wetland.ConstructionStage0.Model"
           },
           "CollidersSpec": {
             "BoxColliders": [

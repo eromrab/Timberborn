@@ -75,6 +75,94 @@
     ]
   },
   "RomanceRetreatSpec": {},
+  "TemplateAttachmentsSpec": {
+    "Attachments": [
+      {
+        "AttachmentId": "Fire",
+        "Prefab": "Buildings/Wellbeing/Campfire/CampfireFire",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 0.5,
+          "Y": 0.12,
+          "Z": 0.5
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 0.45,
+          "Y": 0.45,
+          "Z": 0.45
+        },
+        "CreateInstantly": false
+      },
+      {
+        "AttachmentId": "Fire2",
+        "Prefab": "Buildings/Wellbeing/Campfire/CampfireFire",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 1.5,
+          "Y": 0.12,
+          "Z": 0.5
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 0.45,
+          "Y": 0.45,
+          "Z": 0.45
+        },
+        "CreateInstantly": false
+      },
+      {
+        "AttachmentId": "Fire3",
+        "Prefab": "Buildings/Wellbeing/Campfire/CampfireFire",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 0.5,
+          "Y": 0.12,
+          "Z": 1.5
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 0.45,
+          "Y": 0.45,
+          "Z": 0.45
+        },
+        "CreateInstantly": false
+      },
+      {
+        "AttachmentId": "Fire4",
+        "Prefab": "Buildings/Wellbeing/Campfire/CampfireFire",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 1.5,
+          "Y": 0.12,
+          "Z": 1.5
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 0.45,
+          "Y": 0.45,
+          "Z": 0.45
+        },
+        "CreateInstantly": false
+      }
+    ]
+  },
   "BlockObjectSpec": {
     "Size": {
       "X": 2,
@@ -132,6 +220,13 @@
     "#Finished": {
       "TimbermeshSpec": {
         "Model": "Buildings/Housing/Lodge/Lodge.Folktails.Model"
+      },
+      "Children": {
+        "TidetailsWindows": {
+          "TimbermeshSpec": {
+            "Model": "Buildings/Housing/RomanceRetreat/RomanceRetreatWindows.Tidetails.Model"
+          }
+        }
       },
       "CollidersSpec": {
         "BoxColliders": [

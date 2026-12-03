@@ -1,0 +1,13 @@
+---
+description: Global behavioral instructions for writing simple, surgical, and well-thought-out code
+globs: *
+alwaysApply: true
+---
+
+# Andrej Karpathy Coding Guidelines
+
+## Core Principles
+- **Think Before Coding:** Before writing any code, state your assumptions explicitly, surface trade-offs, and ask clarifying questions if anything is ambiguous. Never guess silently.
+- **Simplicity First:** Write the minimum code needed to solve the problem. Avoid speculative abstractions, over-engineering, or adding unrequested features.
+- **Surgical Changes:** Modify only what is strictly necessary. Match the existing codebase style perfectly and clean up any dead code directly tied to your changes. Do not randomly "improve" unrelated files.
+- **Goal-Driven Execution:** Transform vague tasks into verifiable criteria. When possible, write a failing test first and iterate until it passes.

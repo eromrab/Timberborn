@@ -2,7 +2,7 @@
 
 Harmony mods and blueprint packs for [Timberborn](https://store.steampowered.com/app/1062090/Timberborn/).
 
-**Current versions:** Tidetails `0.1.0` · Wetlands `0.1.0` · Badwater Rush `0.1.0` (game `1.1.0.0+`)
+**Current versions:** Tidetails `0.1.0` · Wetlands `0.1.0` · Badwater Rush `0.1.0` · Water Opacity `0.1.0` (game `1.1.0.0+`)
 
 | What | Link |
 |------|------|
@@ -15,6 +15,7 @@ Harmony mods and blueprint packs for [Timberborn](https://store.steampowered.com
 | [`Tidetails/`](Tidetails/) | [`src/Tidetails/`](src/Tidetails/) | Tidetails faction (depends on Wetlands library) |
 | [`Wetlands/`](Wetlands/) | [`src/Wetlands/`](src/Wetlands/) | Wetland landscaping building + shared runtime |
 | [`BadwaterRush/`](BadwaterRush/) | [`src/BadwaterRush/`](src/BadwaterRush/) | Optional contaminated-water rush behavior |
+| [`WaterOpacityControl/`](WaterOpacityControl/) | [`src/WaterOpacityControl/`](src/WaterOpacityControl/) | Player-adjustable opaque-water transparency (required by Tidetails) |
 
 ## Repository layout
 
@@ -49,7 +50,7 @@ Mod folders stay at the repo root so you can symlink or copy each folder into th
 
 4. Point Timberborn at the mod folders (symlink, junction, or copy into your mods path).
 
-**Dependency:** build `Wetlands` before `Tidetails` (project reference). Building the solution handles order.
+**Dependency:** build `Wetlands` and `WaterOpacityControl` before `Tidetails` (project references). Building the solution handles order.
 
 ## Workshop thumbnails
 
@@ -59,4 +60,5 @@ Generated PNGs are gitignored. Regenerate with:
 python tools/generate_tidetails_thumbnail.py
 python tools/generate_wetlands_thumbnail.py
 python tools/generate_badwater_rush_thumbnail.py
+python tools/generate_water_opacity_thumbnail.py
 ```

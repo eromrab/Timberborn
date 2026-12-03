@@ -16,6 +16,10 @@
     {
       "Id": "Wetlands", 
       "MinimumVersion": "0.1.0"
+    },
+    {
+      "Id": "WaterOpacityControl",
+      "MinimumVersion": "0.1.0"
     }
   ],
   "OptionalMods": []

@@ -2,6 +2,7 @@ using System;
 using Timberborn.SingletonSystem;
 using Timberborn.TickSystem;
 using Timberborn.WaterSystemRendering;
+using WaterOpacityControl;
 
 namespace Tidetails
 {
@@ -11,13 +12,16 @@ namespace Tidetails
 
     private readonly EventBus _eventBus;
 
+    private readonly IOpaqueWaterOpacitySettings _opaqueWaterOpacity;
+
     private readonly System.Collections.Generic.List<TidetailsWetPath> _paths = new System.Collections.Generic.List<TidetailsWetPath>();
 
     private int _nextIndex;
 
-    public TidetailsWetPathService(EventBus eventBus)
+    public TidetailsWetPathService(EventBus eventBus, IOpaqueWaterOpacitySettings opaqueWaterOpacity)
     {
       _eventBus = eventBus;
+      _opaqueWaterOpacity = opaqueWaterOpacity;
     }
 
     public void Load()
@@ -64,6 +68,8 @@ namespace Tidetails
       {
         return;
       }
+      // Partial opacity still refreshes here. Mud tint stays tied to see-through mode.
+      _ = _opaqueWaterOpacity.OpaqueOpacity;
       for (int i = 0; i < _paths.Count; i++)
       {
         _paths[i].RefreshAppearance();

@@ -11,12 +11,14 @@ using Timberborn.EnterableSystem;
 using Timberborn.GameDistricts;
 using Timberborn.NeedBehaviorSystem;
 using Timberborn.NeedSystem;
+using Timberborn.SingletonSystem;
+using Timberborn.TickSystem;
 using Timberborn.WorkSystem;
 using UnityEngine;
 
 namespace Tidetails
 {
-  // Positive Romance does not start a visit. A beaver already inside may stay until the pair finishes.
+  // Positive Romance does not start a visit. Night, off-shift, and survival needs turn the retreat away.
   [HarmonyPatch(typeof(AttractionNeedBehavior), "ActionPosition")]
   internal static class RomanceRetreatPositiveRomancePatch
   {
@@ -40,13 +42,21 @@ namespace Tidetails
       {
         return true;
       }
-      if (RomanceRetreat.NeedsRomance(needManager))
+      Enterer enterer = needManager.GetComponent<Enterer>();
+      Enterable enterable = behavior.GetComponent<Enterable>();
+      bool inside = enterer != null && enterer.CurrentBuilding == enterable;
+      if (inside)
       {
         return false;
       }
-      Enterer enterer = needManager.GetComponent<Enterer>();
-      Enterable enterable = behavior.GetComponent<Enterable>();
-      return enterer == null || enterer.CurrentBuilding != enterable;
+      if (!RomanceRetreat.NeedsRomance(needManager))
+      {
+        return true;
+      }
+      RomanceRetreat retreat = behavior.GetComponent<RomanceRetreat>();
+      return RomanceRetreatSeekPatch.SurvivalNeedComesFirst(needManager)
+        || retreat.IsNighttime
+        || RomanceRetreatSeekPatch.IsEmployedOffShift(needManager);
     }
   }
 
@@ -57,9 +67,20 @@ namespace Tidetails
     private static bool Prefix(AttractionNeedBehavior __instance, BehaviorAgent agent, ref Decision __result)
     {
       RomanceRetreat retreat = __instance.GetComponent<RomanceRetreat>();
-      if (retreat == null || retreat.IsPaused)
+      if (retreat == null)
       {
         return true;
+      }
+      if (retreat.IsPaused || !__instance.GetComponent<Attraction>().IsUsable)
+      {
+        Enterer stuck = agent.GetComponent<Enterer>();
+        Enterable retreatEnterable = __instance.GetComponent<Enterable>();
+        if (stuck != null && stuck.CurrentBuilding == retreatEnterable)
+        {
+          stuck.Exit();
+        }
+        __result = Decision.ReleaseNow();
+        return false;
       }
       if (agent.GetComponent<Child>() != null)
       {
@@ -74,6 +95,15 @@ namespace Tidetails
       Enterer enterer = agent.GetComponent<Enterer>();
       NeedManager needs = agent.GetComponent<NeedManager>();
       bool inside = enterer != null && enterer.CurrentBuilding == enterable;
+      if (ShouldLeaveForHome(retreat, agent, needs))
+      {
+        if (inside)
+        {
+          enterer.Exit();
+        }
+        __result = Decision.ReleaseNextTick();
+        return false;
+      }
       if (!inside && !RomanceRetreat.NeedsRomance(needs))
       {
         __result = Decision.ReleaseNextTick();
@@ -98,7 +128,7 @@ namespace Tidetails
         }
         return true;
       }
-      if (retreat.AloneWaitExpired || OtherNeedIsCritical(needs))
+      if (retreat.AloneWaitExpired)
       {
         __result = Decision.ReleaseNextTick();
         return false;
@@ -107,13 +137,16 @@ namespace Tidetails
       return false;
     }
 
-    private static bool OtherNeedIsCritical(NeedManager needs)
+    // Sleep, hunger, and thirst outrank a visit. Employed beavers also go home off shift and at night.
+    private static bool ShouldLeaveForHome(RomanceRetreat retreat, BehaviorAgent agent, NeedManager needs)
     {
-      return needs != null && needs.AnyNeedIsInCriticalState() && !RomanceRetreat.RomanceIsCritical(needs);
+      return RomanceRetreatSeekPatch.SurvivalNeedComesFirst(needs)
+        || retreat.IsNighttime
+        || RomanceRetreatSeekPatch.IsEmployedOffShift(agent);
     }
   }
 
-  // Off shift, or at Romance -1, walk to a stocked retreat instead of waiting on the leisure lottery.
+  // On shift, rock-bottom Romance can pull a beaver off work. Off shift they go home.
   [HarmonyPatch(typeof(WorkerRootBehavior), "Decide")]
   internal static class RomanceRetreatSeekPatch
   {
@@ -136,11 +169,11 @@ namespace Tidetails
         return false;
       }
       NeedManager needs = agent.GetComponent<NeedManager>();
-      if (!RomanceRetreat.NeedsRomance(needs))
+      if (!RomanceRetreat.NeedsRomance(needs) || SurvivalNeedComesFirst(needs))
       {
         return false;
       }
-      if (!RomanceRetreat.RomanceIsCritical(needs) && IsOnShift(agent))
+      if (IsEmployedOffShift(agent) || !RomanceRetreat.RomanceIsCritical(needs))
       {
         return false;
       }
@@ -150,8 +183,14 @@ namespace Tidetails
       {
         return false;
       }
+      RomanceRetreat retreatBuilding = retreat.GetComponent<RomanceRetreat>();
+      if (retreatBuilding.IsNighttime || retreatBuilding.IsPaused || !retreat.GetComponent<Attraction>().IsUsable)
+      {
+        return false;
+      }
       Decision inner = retreat.Decide(agent);
-      if (inner.ShouldReleaseNow)
+      // A release with no walk would occupy the worker slot and leave them standing in the barracks.
+      if (inner.ShouldReleaseNow || inner.Executor == null)
       {
         return false;
       }
@@ -159,16 +198,72 @@ namespace Tidetails
       return true;
     }
 
-    private static bool IsOnShift(BehaviorAgent agent)
+    private static bool IsOnShift(BaseComponent body)
     {
-      WorkRefuser refuser = agent.GetComponent<WorkRefuser>();
-      if (refuser != null && refuser.RefusesWork)
+      Worker worker = body.GetComponent<Worker>();
+      WorkerWorkingHours hours = body.GetComponent<WorkerWorkingHours>();
+      WorkRefuser refuser = body.GetComponent<WorkRefuser>();
+      return worker != null
+        && worker.Employed
+        && hours != null
+        && hours.AreWorkingHours
+        && (refuser == null || !refuser.RefusesWork);
+    }
+
+    // Employed beavers who are off the clock go home instead of starting a visit.
+    internal static bool IsEmployedOffShift(BaseComponent body)
+    {
+      Worker worker = body.GetComponent<Worker>();
+      return worker != null && worker.Employed && !IsOnShift(body);
+    }
+
+    // Hunger, thirst, and sleep are dealt with before a romance visit, as soon as they are unfavorable.
+    internal static bool SurvivalNeedComesFirst(NeedManager needs)
+    {
+      return NeedShouldWin(needs, "Hunger") || NeedShouldWin(needs, "Thirst") || NeedShouldWin(needs, "Sleep");
+    }
+
+    private static bool NeedShouldWin(NeedManager needs, string needId)
+    {
+      return needs != null
+        && needs.HasNeed(needId)
+        && needs.NeedIsEnabled(needId)
+        && !needs.NeedIsFavorable(needId);
+    }
+  }
+
+  internal class RomanceNeedGate : ITickableSingleton
+  {
+    private readonly DistrictCenterRegistry _districtCenters;
+
+    public RomanceNeedGate(DistrictCenterRegistry districtCenters)
+    {
+      _districtCenters = districtCenters;
+    }
+
+    public void Tick()
+    {
+      if (!TidetailsFactionState.IsActive)
       {
-        return false;
+        return;
       }
-      Worker worker = agent.GetComponent<Worker>();
-      WorkerWorkingHours hours = agent.GetComponent<WorkerWorkingHours>();
-      return worker != null && worker.Employed && hours != null && hours.AreWorkingHours;
+      foreach (DistrictCenter district in _districtCenters.FinishedDistrictCenters)
+      {
+        bool open = RomanceRetreat.HasOpenRetreat(district);
+        foreach (Beaver beaver in district.DistrictPopulation.Adults)
+        {
+          bool keepOn = open || IsInsideRetreat(beaver);
+          RomanceRetreat.SetRomanceEnabled(beaver, keepOn);
+        }
+      }
+    }
+
+    private static bool IsInsideRetreat(Beaver beaver)
+    {
+      Enterer enterer = beaver.GetComponent<Enterer>();
+      return enterer != null
+        && enterer.CurrentBuilding != null
+        && enterer.CurrentBuilding.GetComponent<RomanceRetreat>() != null;
     }
   }
 
@@ -236,6 +331,10 @@ namespace Tidetails
 
     private static bool Prefix(BehaviorAgent agent, ref Decision __result)
     {
+      if (RomanceRetreat.FinishedCount == 0)
+      {
+        return true;
+      }
       Citizen citizen = agent.GetComponent<Citizen>();
       DistrictCenter district = citizen != null ? citizen.AssignedDistrict : null;
       if (!district)

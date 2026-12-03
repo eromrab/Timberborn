@@ -14,6 +14,8 @@ namespace Wetlands
   {
     private const string SeedlingModel = "NaturalResources/Crops/Cattail/CattailSeedling";
 
+    private const string DeadSeedlingModel = "NaturalResources/Crops/Cattail/CattailSeedlingDead";
+
     private const string CattailMaterialName = "Cattail";
 
     private const string CattailMaterialPath = "NaturalResources/Crops/Cattail/Materials/Cattail";
@@ -30,7 +32,11 @@ namespace Wetlands
 
     private readonly Dictionary<Vector3Int, GameObject> _tiles = new Dictionary<Vector3Int, GameObject>();
 
+    private readonly Dictionary<Vector3Int, bool> _tileDead = new Dictionary<Vector3Int, bool>();
+
     private GameObject _prefab;
+
+    private GameObject _deadPrefab;
 
     private GameObject _root;
 
@@ -67,10 +73,16 @@ namespace Wetlands
       }
       if (removed != null)
       {
-        for (int i = 0; i < removed.Count; i++)
-        {
-          DestroyTile(removed[i]);
-        }
+        RemoveTiles(removed);
+      }
+      RefreshTiles(tiles);
+    }
+
+    public void RefreshTiles(IEnumerable<Vector3Int> tiles)
+    {
+      if (tiles == null || !EnsurePrefab())
+      {
+        return;
       }
       foreach (Vector3Int coordinates in tiles)
       {
@@ -83,20 +95,41 @@ namespace Wetlands
       }
     }
 
+    public void RemoveTiles(IEnumerable<Vector3Int> tiles)
+    {
+      if (tiles == null)
+      {
+        return;
+      }
+      foreach (Vector3Int coordinates in tiles)
+      {
+        DestroyTile(coordinates);
+      }
+    }
+
     public void Unload()
     {
       _tiles.Clear();
+      _tileDead.Clear();
       if (_root != null)
       {
         Object.Destroy(_root);
         _root = null;
       }
       _prefab = null;
+      _deadPrefab = null;
     }
 
     private bool ShouldShow(Vector3Int coordinates)
     {
-      return WetlandSurfaceVisibility.ShouldShowPlants(coordinates, _blockService, _levelVisibilityService);
+      return WetlandService.HasTileAtIndex(coordinates)
+        && WetlandSurfaceVisibility.ShouldShowPlants(coordinates, _blockService, _levelVisibilityService);
+    }
+
+    private static bool UseDead(Vector3Int coordinates)
+    {
+      return !WetlandService.IsWetAtIndex(coordinates)
+        || WetlandService.IsContaminatedAtIndex(coordinates);
     }
 
     private bool EnsurePrefab()
@@ -105,37 +138,47 @@ namespace Wetlands
       {
         return true;
       }
+      EnsureCattailMaterial();
+      _prefab = LoadPrefab(SeedlingModel, "Wetlands.CattailPrefab");
+      _deadPrefab = LoadPrefab(DeadSeedlingModel, "Wetlands.CattailDeadPrefab");
+      if (_deadPrefab == null)
+      {
+        _deadPrefab = _prefab;
+      }
+      return _prefab != null;
+    }
+
+    private GameObject LoadPrefab(string model, string name)
+    {
       BinaryData data;
       try
       {
-        data = _assetLoader.Load<BinaryData>(SeedlingModel);
+        data = _assetLoader.Load<BinaryData>(model);
       }
       catch
       {
-        return false;
+        return null;
       }
       if (data == null || data.Bytes == null)
       {
-        return false;
+        return null;
       }
-      EnsureCattailMaterial();
-      _prefab = new GameObject("Wetlands.CattailPrefab");
-      _prefab.SetActive(false);
+      GameObject prefab = new GameObject(name);
+      prefab.SetActive(false);
       try
       {
         using (MemoryStream stream = new MemoryStream(data.Bytes))
         {
-          _timbermeshImporter.Import(stream, _prefab.transform);
+          _timbermeshImporter.Import(stream, prefab.transform);
         }
       }
       catch (System.Exception exception)
       {
-        Debug.LogWarning("Wetlands failed to import cattail seedling: " + exception.Message);
-        UnityEngine.Object.Destroy(_prefab);
-        _prefab = null;
-        return false;
+        Debug.LogWarning("Wetlands failed to import " + model + ": " + exception.Message);
+        UnityEngine.Object.Destroy(prefab);
+        return null;
       }
-      return true;
+      return prefab;
     }
 
     private void EnsureCattailMaterial()
@@ -175,14 +218,20 @@ namespace Wetlands
 
     private GameObject GetOrCreateTile(Vector3Int coordinates)
     {
+      bool dead = UseDead(coordinates);
       if (_tiles.TryGetValue(coordinates, out GameObject existing) && existing != null)
       {
-        return existing;
+        if (_tileDead.TryGetValue(coordinates, out bool wasDead) && wasDead == dead)
+        {
+          return existing;
+        }
+        DestroyTile(coordinates);
       }
       if (_root == null)
       {
         _root = new GameObject("Wetlands.Cattails");
       }
+      GameObject source = dead && _deadPrefab != null ? _deadPrefab : _prefab;
       GameObject tile = new GameObject("WetlandCattails " + coordinates);
       tile.transform.SetParent(_root.transform, false);
       tile.transform.position = CoordinateSystem.GridToWorld(coordinates + Vector3Int.forward);
@@ -190,7 +239,7 @@ namespace Wetlands
       for (int i = 0; i < PlantsPerTile; i++)
       {
         int plantHash = hash + i * 9973;
-        GameObject plant = Object.Instantiate(_prefab, tile.transform);
+        GameObject plant = Object.Instantiate(source, tile.transform);
         plant.name = "CattailSeedling";
         plant.SetActive(true);
         float ox = 0.28f + ((plantHash >> 3) % 45) / 100f;
@@ -206,6 +255,7 @@ namespace Wetlands
         plant.transform.localScale = new Vector3(scale, scale, scale);
       }
       _tiles[coordinates] = tile;
+      _tileDead[coordinates] = dead;
       return tile;
     }
 
@@ -216,6 +266,7 @@ namespace Wetlands
         return;
       }
       _tiles.Remove(coordinates);
+      _tileDead.Remove(coordinates);
       if (tile != null)
       {
         Object.Destroy(tile);

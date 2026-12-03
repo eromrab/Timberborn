@@ -1,0 +1,14 @@
+{
+  "Name": "Eromrab's Water Opacity",
+  "Version": "0.1.0",
+  "Id": "WaterOpacityControl",
+  "MinimumGameVersion": "1.1.0.0",
+  "Description": "Player-adjustable opaque-water transparency from the upper-right HUD. Required by Tidetails, usable by any faction.",
+  "RequiredMods": [
+    {
+      "Id": "Harmony",
+      "MinimumVersion": "2.4.0"
+    }
+  ],
+  "OptionalMods": []
+}

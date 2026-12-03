@@ -1,40 +1,25 @@
 using System.Reflection;
 using HarmonyLib;
-using Timberborn.GameFactionSystem;
+using Timberborn.WaterSystemRendering;
 using UnityEngine;
 
-namespace Tidetails
+namespace WaterOpacityControl
 {
-  // Opaque water uses PhysicalWater_Opaque, which stays solid no matter what
-  // _WaterOpacity is. See-through mode swaps in PhysicalWater_Transparent and
-  // sets that global to 0.4. Tidetails keeps the blended material and uses 0.85.
-  [HarmonyPatch]
-  internal static class WaterOpacityPatch
+  [HarmonyPatch(typeof(WaterOpacityService), "ToggleOpacity")]
+  internal static class WaterOpacityTogglePatch
   {
-    internal const float TidetailsOpaqueOpacity = 0.85f;
-
-    private static readonly int WaterOpacityProperty = Shader.PropertyToID("_WaterOpacity");
-
-    private static MethodBase TargetMethod()
-    {
-      return AccessTools.Method("Timberborn.WaterSystemRendering.WaterOpacityService:ToggleOpacity");
-    }
-
     private static void Postfix(bool setTransparent)
     {
-      ApplyOpaque(setTransparent);
-    }
-
-    internal static void ApplyOpaque(bool waterIsTransparent)
-    {
-      if (waterIsTransparent || !TidetailsFactionState.IsActive)
+      if (setTransparent)
       {
         return;
       }
-      Shader.SetGlobalFloat(WaterOpacityProperty, TidetailsOpaqueOpacity);
+      OpaqueWaterOpacityService.Instance?.ApplyToRenderer();
     }
   }
 
+  // PhysicalWater_Opaque ignores _WaterOpacity. Keep the blended transparent
+  // material outside see-through mode so the slider can fade water.
   [HarmonyPatch]
   internal static class WaterMeshMaterialPatch
   {
@@ -50,10 +35,6 @@ namespace Tidetails
     private static void Postfix(object __instance, ref Material __result)
     {
       _waterMesh = __instance;
-      if (!TidetailsFactionState.IsActive)
-      {
-        return;
-      }
       Material transparent = TransparentMaterial(__instance);
       if (transparent == null)
       {
@@ -61,12 +42,15 @@ namespace Tidetails
       }
       bool seeThrough = __result == transparent;
       __result = transparent;
-      WaterOpacityPatch.ApplyOpaque(seeThrough);
+      if (!seeThrough)
+      {
+        OpaqueWaterOpacityService.Instance?.ApplyShader();
+      }
     }
 
     internal static void Refresh()
     {
-      if (_waterMesh == null || !TidetailsFactionState.IsActive)
+      if (_waterMesh == null)
       {
         return;
       }
@@ -92,16 +76,6 @@ namespace Tidetails
       }
       _transparentMaterial = assetRef.GetType().GetProperty("Asset").GetValue(assetRef) as Material;
       return _transparentMaterial;
-    }
-  }
-
-  [HarmonyPatch(typeof(FactionService), "Load")]
-  internal static class WaterOpacityFactionLoadPatch
-  {
-    private static void Postfix()
-    {
-      WaterOpacityPatch.ApplyOpaque(waterIsTransparent: false);
-      WaterMeshMaterialPatch.Refresh();
     }
   }
 }

@@ -147,11 +147,11 @@
       },
       {
         "Original": "buildings/storage/mediumtank/mediumtank.ironteeth.blueprint",
-        "Modifier": "Factions/Tank.TidetailsModifier.blueprint"
+        "Modifier": "Factions/MediumTank.TidetailsModifier.blueprint"
       },
       {
         "Original": "buildings/storage/largetank/largetank.ironteeth.blueprint",
-        "Modifier": "Factions/Tank.TidetailsModifier.blueprint"
+        "Modifier": "Factions/LargeTank.TidetailsModifier.blueprint"
       }
     ],
     "StartingBuildingId": "DistrictCenter.IronTeeth",

@@ -1,6 +1,7 @@
 using Bindito.Core;
 using Timberborn.BlockSystem;
 using Timberborn.EntityPanelSystem;
+using Timberborn.Hauling;
 using Timberborn.TemplateInstantiation;
 
 namespace Tidetails
@@ -40,8 +41,10 @@ namespace Tidetails
         builder.AddDecorator<TidetailsWaterAffinitySpec, TidetailsWaterAffinity>();
         builder.AddDecorator<TidetailsWaterAffinitySpec, TidetailsTubeSoaker>();
         builder.AddDecorator<TidetailsWetPathSpec, TidetailsWetPath>();
-        builder.AddDecorator<TidetailsGlassLidSpec, TidetailsGlassLid>();
         builder.AddDecorator<RomanceRetreatSpec, RomanceRetreat>();
+        builder.AddDecorator<RomanceRetreat, HaulCandidate>();
+        builder.AddDecorator<RomanceRetreat, RomanceRetreatStockBehavior>();
+        builder.AddDecorator<RomanceRetreat, RomanceRetreatHaulBehaviorProvider>();
         builder.AddDedicatedDecorator(_romanceRetreatInventoryInitializer);
         return builder.Build();
       }
@@ -51,12 +54,15 @@ namespace Tidetails
     {
       Bind<TidetailsFactionState>().AsSingleton();
       Bind<TidetailsWetPathService>().AsSingleton();
+      Bind<WetlandFloodRefresh>().AsSingleton();
+      Bind<RomanceNeedGate>().AsSingleton();
       Bind<TidetailsStartingLocationFinder>().AsSingleton();
       Bind<TidetailsWaterAffinity>().AsTransient();
       Bind<TidetailsTubeSoaker>().AsTransient();
       Bind<TidetailsWetPath>().AsTransient();
-      Bind<TidetailsGlassLid>().AsTransient();
       Bind<RomanceRetreat>().AsTransient();
+      Bind<RomanceRetreatStockBehavior>().AsTransient();
+      Bind<RomanceRetreatHaulBehaviorProvider>().AsTransient();
       Bind<RomanceRetreatInventoryInitializer>().AsSingleton();
       Bind<RomanceRetreatFragment>().AsSingleton();
       MultiBind<EntityPanelModule>().ToProvider<RomanceRetreatPanelModuleProvider>().AsSingleton();

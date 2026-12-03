@@ -76,7 +76,7 @@ namespace Tidetails
         errorMessage = _loc.T(OnlyMudSlideOnMudBlockLocKey);
         return false;
       }
-      if (isMudSlide && onMudBlock)
+      if ((isMudBlock || isMudSlide) && onMudBlock)
       {
         return true;
       }
@@ -91,7 +91,8 @@ namespace Tidetails
       else if (requiresWater)
       {
         Vector3Int baseCoordinates = blockObject.TransformCoordinates(Vector3Int.zero) + new Vector3Int(0, 0, blockObject.BaseZ);
-        if (!HasWaterAbove(baseCoordinates))
+        bool mudOnWetland = (isMudBlock || isMudSlide) && IsOnWetland(blockObject);
+        if (!HasWaterAbove(baseCoordinates) && !mudOnWetland)
         {
           errorMessage = _loc.T(RequiresWaterLocKey);
           return false;
@@ -140,6 +141,18 @@ namespace Tidetails
     private bool IsWetland(Vector3Int coordinates)
     {
       return _wetlandService.HasTileAt(coordinates);
+    }
+
+    private bool IsOnWetland(BlockObject blockObject)
+    {
+      foreach (Vector3Int coordinates in blockObject.PositionedBlocks.GetFoundationCoordinates())
+      {
+        if (IsWetland(coordinates))
+        {
+          return true;
+        }
+      }
+      return false;
     }
 
     private bool IsWorkplaceOnWetland(BlockObject blockObject)

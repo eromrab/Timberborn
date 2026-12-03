@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>11.0</LangVersion>
+    <AssemblyName>WaterOpacityControl</AssemblyName>
+    <RootNamespace>WaterOpacityControl</RootNamespace>
+    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <ModScriptsDir>$(MSBuildThisFileDirectory)..\..\WaterOpacityControl\Scripts</ModScriptsDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(HarmonyDir)\0Harmony.dll" Private="false" />
+    <Reference Include="Bindito.Core" HintPath="$(GameManagedDir)\Bindito.Core.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(GameManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(GameManagedDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UIElementsModule" HintPath="$(GameManagedDir)\UnityEngine.UIElementsModule.dll" Private="false" />
+    <Reference Include="Timberborn.CoreUI" HintPath="$(GameManagedDir)\Timberborn.CoreUI.dll" Private="false" />
+    <Reference Include="Timberborn.Localization" HintPath="$(GameManagedDir)\Timberborn.Localization.dll" Private="false" />
+    <Reference Include="Timberborn.ModManagerScene" HintPath="$(GameManagedDir)\Timberborn.ModManagerScene.dll" Private="false" />
+    <Reference Include="Timberborn.SingletonSystem" HintPath="$(GameManagedDir)\Timberborn.SingletonSystem.dll" Private="false" />
+    <Reference Include="Timberborn.TooltipSystem" HintPath="$(GameManagedDir)\Timberborn.TooltipSystem.dll" Private="false" />
+    <Reference Include="Timberborn.UILayoutSystem" HintPath="$(GameManagedDir)\Timberborn.UILayoutSystem.dll" Private="false" />
+    <Reference Include="Timberborn.WaterSystemRendering" HintPath="$(GameManagedDir)\Timberborn.WaterSystemRendering.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CopyToMod" AfterTargets="Build">
+    <MakeDir Directories="$(ModScriptsDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModScriptsDir)" />
+  </Target>
+
+</Project>

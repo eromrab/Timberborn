@@ -155,6 +155,7 @@ namespace Tidetails
 
     private void ApplyAppearance(bool wet)
     {
+      // Mud is only for see-through/build mode. Partial opaque opacity still uses the normal path material.
       bool seeThrough = _waterOpacityService.IsWaterTransparent;
       if (!wet || !seeThrough)
       {

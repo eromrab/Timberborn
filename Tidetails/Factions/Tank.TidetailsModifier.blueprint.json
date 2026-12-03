@@ -1,3 +1,13 @@
 {
-  "TidetailsGlassLidSpec": {}
+  "Children": {
+    "#Finished": {
+      "Children": {
+        "TidetailsGlassLid": {
+          "TimbermeshSpec": {
+            "Model": "Buildings/Storage/SmallTank/SmallTankLid.Tidetails.Model"
+          }
+        }
+      }
+    }
+  }
 }

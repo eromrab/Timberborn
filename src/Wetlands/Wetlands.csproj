@@ -33,6 +33,7 @@
     <Reference Include="Timberborn.PrefabOptimization" HintPath="$(GameManagedDir)\Timberborn.PrefabOptimization.dll" Private="false" />
     <Reference Include="Timberborn.RecoverableGoodSystem" HintPath="$(GameManagedDir)\Timberborn.RecoverableGoodSystem.dll" Private="false" />
     <Reference Include="Timberborn.SingletonSystem" HintPath="$(GameManagedDir)\Timberborn.SingletonSystem.dll" Private="false" />
+    <Reference Include="Timberborn.SoilContaminationSystem" HintPath="$(GameManagedDir)\Timberborn.SoilContaminationSystem.dll" Private="false" />
     <Reference Include="Timberborn.TemplateCollectionSystem" HintPath="$(GameManagedDir)\Timberborn.TemplateCollectionSystem.dll" Private="false" />
     <Reference Include="Timberborn.TemplateInstantiation" HintPath="$(GameManagedDir)\Timberborn.TemplateInstantiation.dll" Private="false" />
     <Reference Include="Timberborn.TemplateSystem" HintPath="$(GameManagedDir)\Timberborn.TemplateSystem.dll" Private="false" />
@@ -40,6 +41,8 @@
     <Reference Include="Timberborn.Timbermesh" HintPath="$(GameManagedDir)\Timberborn.Timbermesh.dll" Private="false" />
     <Reference Include="Timberborn.TimbermeshDTO" HintPath="$(GameManagedDir)\Timberborn.TimbermeshDTO.dll" Private="false" />
     <Reference Include="Timberborn.TickSystem" HintPath="$(GameManagedDir)\Timberborn.TickSystem.dll" Private="false" />
+    <Reference Include="Timberborn.NaturalResourcesMoisture" HintPath="$(GameManagedDir)\Timberborn.NaturalResourcesMoisture.dll" Private="false" />
+    <Reference Include="Timberborn.WaterObjects" HintPath="$(GameManagedDir)\Timberborn.WaterObjects.dll" Private="false" />
     <Reference Include="Timberborn.WaterSystem" HintPath="$(GameManagedDir)\Timberborn.WaterSystem.dll" Private="false" />
     <Reference Include="Timberborn.WorldPersistence" HintPath="$(GameManagedDir)\Timberborn.WorldPersistence.dll" Private="false" />
   </ItemGroup>

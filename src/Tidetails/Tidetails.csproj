@@ -21,6 +21,7 @@
     <Reference Include="Timberborn.BaseComponentSystem" HintPath="$(GameManagedDir)\Timberborn.BaseComponentSystem.dll" Private="false" />
     <Reference Include="Timberborn.Beavers" HintPath="$(GameManagedDir)\Timberborn.Beavers.dll" Private="false" />
     <Reference Include="Timberborn.BehaviorSystem" HintPath="$(GameManagedDir)\Timberborn.BehaviorSystem.dll" Private="false" />
+    <Reference Include="Timberborn.BlockingSystem" HintPath="$(GameManagedDir)\Timberborn.BlockingSystem.dll" Private="false" />
     <Reference Include="Timberborn.Carrying" HintPath="$(GameManagedDir)\Timberborn.Carrying.dll" Private="false" />
     <Reference Include="Timberborn.Characters" HintPath="$(GameManagedDir)\Timberborn.Characters.dll" Private="false" />
     <Reference Include="Timberborn.EnterableSystem" HintPath="$(GameManagedDir)\Timberborn.EnterableSystem.dll" Private="false" />
@@ -50,6 +51,7 @@
     <Reference Include="Timberborn.NewGameConfigurationSystem" HintPath="$(GameManagedDir)\Timberborn.NewGameConfigurationSystem.dll" Private="false" />
     <Reference Include="Timberborn.SceneLoading" HintPath="$(GameManagedDir)\Timberborn.SceneLoading.dll" Private="false" />
     <Reference Include="Timberborn.Goods" HintPath="$(GameManagedDir)\Timberborn.Goods.dll" Private="false" />
+    <Reference Include="Timberborn.Hauling" HintPath="$(GameManagedDir)\Timberborn.Hauling.dll" Private="false" />
     <Reference Include="Timberborn.InventorySystem" HintPath="$(GameManagedDir)\Timberborn.InventorySystem.dll" Private="false" />
     <Reference Include="Timberborn.InventorySystemUI" HintPath="$(GameManagedDir)\Timberborn.InventorySystemUI.dll" Private="false" />
     <Reference Include="Timberborn.WaterSystemRendering" HintPath="$(GameManagedDir)\Timberborn.WaterSystemRendering.dll" Private="false" />
@@ -69,6 +71,7 @@
     <Reference Include="Timberborn.TimbermeshMaterials" HintPath="$(GameManagedDir)\Timberborn.TimbermeshMaterials.dll" Private="false" />
     <Reference Include="Timberborn.TemplateSystem" HintPath="$(GameManagedDir)\Timberborn.TemplateSystem.dll" Private="false" />
     <Reference Include="Timberborn.TerrainSystem" HintPath="$(GameManagedDir)\Timberborn.TerrainSystem.dll" Private="false" />
+    <Reference Include="Timberborn.TemplateAttachmentSystem" HintPath="$(GameManagedDir)\Timberborn.TemplateAttachmentSystem.dll" Private="false" />
     <Reference Include="Timberborn.TickSystem" HintPath="$(GameManagedDir)\Timberborn.TickSystem.dll" Private="false" />
     <Reference Include="Timberborn.TimeSystem" HintPath="$(GameManagedDir)\Timberborn.TimeSystem.dll" Private="false" />
     <Reference Include="Timberborn.WalkingSystem" HintPath="$(GameManagedDir)\Timberborn.WalkingSystem.dll" Private="false" />
@@ -81,6 +84,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Wetlands\Wetlands.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\WaterOpacityControl\WaterOpacityControl.csproj">
       <Private>false</Private>
     </ProjectReference>
   </ItemGroup>

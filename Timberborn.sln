@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tidetails", "src\Tidetails\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BadwaterRush", "src\BadwaterRush\BadwaterRush.csproj", "{EE071AE6-9AE0-4F7E-93A0-1ECF3FCD53FF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WaterOpacityControl", "src\WaterOpacityControl\WaterOpacityControl.csproj", "{8F2C6B41-9A7E-4D53-B1C0-5E6A9D3F7B28}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -32,10 +34,15 @@ Global
 		{EE071AE6-9AE0-4F7E-93A0-1ECF3FCD53FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EE071AE6-9AE0-4F7E-93A0-1ECF3FCD53FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EE071AE6-9AE0-4F7E-93A0-1ECF3FCD53FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8F2C6B41-9A7E-4D53-B1C0-5E6A9D3F7B28}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F2C6B41-9A7E-4D53-B1C0-5E6A9D3F7B28}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F2C6B41-9A7E-4D53-B1C0-5E6A9D3F7B28}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F2C6B41-9A7E-4D53-B1C0-5E6A9D3F7B28}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{BCDD6DCC-E479-49B2-875E-A2B7A947E12C} = {1962B675-B52C-4A15-B8DA-C3C718CBF297}
 		{6AC45578-C693-440D-960B-683365753AE0} = {1962B675-B52C-4A15-B8DA-C3C718CBF297}
 		{EE071AE6-9AE0-4F7E-93A0-1ECF3FCD53FF} = {1962B675-B52C-4A15-B8DA-C3C718CBF297}
+		{8F2C6B41-9A7E-4D53-B1C0-5E6A9D3F7B28} = {1962B675-B52C-4A15-B8DA-C3C718CBF297}
 	EndGlobalSection
 EndGlobal
